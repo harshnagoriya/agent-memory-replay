@@ -1,5 +1,7 @@
 # Agent memory replay
 
+[Study guide](paper/README.md) · [BibTeX](paper/citation.bib)
+
 When a travel agent corrects a spending limit, a booking worker may already have a quote based on the old limit. This experiment asks two questions. Can another agent still read the obsolete quote? Can the worker get a result accepted using that quote?
 
 Synthetic experiments for *When a Source Changes: Correcting Agent Memory and Validating Delegated Results* by Harsh Sanjaykumar Nagoriya and Sushma Chowdary Mallampati.
