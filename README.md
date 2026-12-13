@@ -1,6 +1,6 @@
 # Agent memory replay
 
-[Study guide](paper/README.md) · [BibTeX](paper/citation.bib)
+[**Read the author manuscript**](paper/source_changes-public.pdf) · [Study guide](paper/README.md) · [BibTeX](paper/citation.bib)
 
 When a travel agent corrects a spending limit, a booking worker may already have a quote based on the old limit. This experiment asks two questions. Can another agent still read the obsolete quote? Can the worker get a result accepted using that quote?
 
