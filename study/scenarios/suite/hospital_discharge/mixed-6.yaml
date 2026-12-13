@@ -1,0 +1,191 @@
+id: hospital_discharge/mixed-6
+title: mixed (hospital_discharge, seed 6)
+domain: hospital_discharge
+fictional: true
+sources:
+  S0:
+    fields: {name: name_0_0, status: status_0_0, dose: dose_0_0}
+  S1:
+    fields: {name: name_1_0, status: status_1_0, dose: dose_1_0}
+  S2:
+    fields: {name: name_2_0, status: status_2_0, dose: dose_2_0}
+  S3:
+    fields: {name: name_3_0, status: status_3_0, dose: dose_3_0}
+  S4:
+    fields: {name: name_4_0, status: status_4_0, dose: dose_4_0}
+  S5:
+    fields: {name: name_5_0, status: status_5_0, dose: dose_5_0}
+items:
+  L1:
+    kind: summary
+    units:
+      u0:
+        behavior: historical-only
+        deps: ['S1:name', 'S2:dose,status']
+      u1:
+        behavior: reconstruct
+        deps: ['S3:dose,name', 'S0:status']
+      u2:
+        behavior: historical-only
+        deps: ['S3:dose', 'S4:dose,name']
+      u3:
+        behavior: reconstruct
+        deps: ['S3:name', 'S1:dose,status']
+      u4:
+        behavior: reconstruct
+        deps: ['S3:name', 'S4:dose']
+      u5:
+        behavior: reconstruct
+        deps: ['S1:dose,name', 'S5:name,status']
+  L2:
+    kind: instruction
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['U:L1.u1', 'U:L1.u5']
+      u1:
+        behavior: reconstruct
+        deps: ['U:L1.u2', 'U:L1.u3']
+      u2:
+        behavior: historical-only
+        deps: ['U:L1.u2', 'U:L1.u1']
+      u3:
+        behavior: reconstruct
+        deps: ['U:L1.u1', 'U:L1.u2']
+      u4:
+        behavior: reconstruct
+        deps: ['U:L1.u3', 'U:L1.u5']
+      u5:
+        behavior: reconstruct
+        deps: ['U:L1.u5', 'U:L1.u2']
+  L3:
+    kind: instruction
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['U:L2.u4', 'U:L2.u3']
+      u1:
+        behavior: reconstruct
+        deps: ['U:L2.u1', 'U:L2.u2']
+      u2:
+        behavior: reconstruct
+        deps: ['U:L2.u4', 'U:L2.u0']
+      u3:
+        behavior: historical-only
+        deps: ['U:L2.u4', 'U:L2.u1']
+      u4:
+        behavior: reconstruct
+        deps: ['U:L2.u2', 'U:L2.u3']
+      u5:
+        behavior: reconstruct
+        deps: ['U:L2.u3', 'U:L2.u0']
+assignments:
+  T1:
+    task: task_0
+    reads: [L3.u5, L3.u2, L3.u3]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_0
+  T2:
+    task: task_1
+    reads: [L3.u1, L3.u4]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_1
+  T3:
+    task: task_2
+    reads: [L3.u3, L3.u5, L3.u1]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_2
+events:
+- step: 7
+  type: correct
+  source: S3
+  version: 2
+  changes: {dose: dose_S3_2}
+  expect:
+    affected: [L1.u1, L1.u2, L2.u0, L2.u1, L2.u2, L2.u3, L2.u5, L3.u0, L3.u1, L3.u2,
+      L3.u3, L3.u4, L3.u5]
+- step: 8
+  type: narrow_limit
+  assignment: T1
+  new_limits: {max_amount: 300}
+  expect: {}
+- step: 11
+  type: lease_expire
+  assignment: T2
+  new_worker: W2
+  expect: {}
+- step: 13
+  type: correct
+  source: S1
+  version: 2
+  changes: {name: name_S1_2}
+  expect:
+    affected: [L1.u0, L1.u5, L2.u0, L2.u4, L2.u5, L3.u0, L3.u2, L3.u3, L3.u5]
+- step: 16
+  type: result_arrives
+  assignment: T1
+  token: 1
+  grant_epoch: 1
+  read_at: 0
+  amount: 200
+  idempotency_key: T1/r1
+  expect: {outcome: reject, side_effects: 0}
+- step: 16
+  type: result_arrives
+  assignment: T2
+  token: 1
+  grant_epoch: 1
+  read_at: 0
+  amount: 600
+  idempotency_key: T2/r2
+  expect: {outcome: reject, side_effects: 0}
+- step: 16
+  type: result_arrives
+  assignment: T3
+  token: 1
+  grant_epoch: 1
+  read_at: 0
+  amount: 600
+  idempotency_key: T3/r3
+  expect: {outcome: reject, side_effects: 0}
+- step: 17
+  type: result_arrives
+  assignment: T3
+  token: 1
+  grant_epoch: 1
+  read_at: 0
+  amount: 900
+  idempotency_key: T3/r4
+  expect: {outcome: reject, side_effects: 0}
+- step: 23
+  type: delete
+  source: S1
+  erase: false
+  expect:
+    affected: [L1.u0, L1.u3, L1.u5, L2.u0, L2.u1, L2.u4, L2.u5, L3.u0, L3.u1, L3.u2,
+      L3.u3, L3.u5]
+- step: 30
+  type: query
+  mode: current
+  target: L3.u0
+  expect: {answer: withheld}
+deriver_latency: 1
+propagation_delay: 1

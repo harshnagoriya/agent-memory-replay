@@ -1,0 +1,146 @@
+id: software_deployment/narrow-5
+title: narrow (software_deployment, seed 5)
+domain: software_deployment
+fictional: true
+sources:
+  S0:
+    fields: {version: version_0_0, status: status_0_0, errors: errors_0_0}
+  S1:
+    fields: {version: version_1_0, status: status_1_0, errors: errors_1_0}
+  S2:
+    fields: {version: version_2_0, status: status_2_0, errors: errors_2_0}
+  S3:
+    fields: {version: version_3_0, status: status_3_0, errors: errors_3_0}
+  S4:
+    fields: {version: version_4_0, status: status_4_0, errors: errors_4_0}
+  S5:
+    fields: {version: version_5_0, status: status_5_0, errors: errors_5_0}
+items:
+  L1:
+    kind: summary
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['S1:errors,status', 'S0:errors']
+      u1:
+        behavior: reconstruct
+        deps: ['S1:errors', 'S2:errors']
+      u2:
+        behavior: reconstruct
+        deps: ['S5:errors,version', 'S4:errors']
+      u3:
+        behavior: reconstruct
+        deps: ['S3:status', 'S0:errors,status']
+      u4:
+        behavior: reconstruct
+        deps: ['S2:errors', 'S5:errors,status']
+      u5:
+        behavior: reconstruct
+        deps: ['S3:errors', 'S4:errors']
+  L2:
+    kind: summary
+    units:
+      u0:
+        behavior: historical-only
+        deps: ['U:L1.u4', 'U:L1.u3']
+      u1:
+        behavior: historical-only
+        deps: ['U:L1.u2', 'U:L1.u5']
+      u2:
+        behavior: reconstruct
+        deps: ['U:L1.u3', 'U:L1.u0']
+      u3:
+        behavior: reconstruct
+        deps: ['U:L1.u1', 'U:L1.u0']
+      u4:
+        behavior: reconstruct
+        deps: ['U:L1.u4', 'U:L1.u1']
+      u5:
+        behavior: reconstruct
+        deps: ['U:L1.u2', 'U:L1.u1']
+  L3:
+    kind: index
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['U:L2.u4', 'U:L2.u1']
+      u1:
+        behavior: reconstruct
+        deps: ['U:L2.u3', 'U:L2.u1']
+      u2:
+        behavior: historical-only
+        deps: ['U:L2.u4', 'U:L2.u5']
+      u3:
+        behavior: reconstruct
+        deps: ['U:L2.u4', 'U:L2.u5']
+      u4:
+        behavior: reconstruct
+        deps: ['U:L2.u2', 'U:L2.u5']
+      u5:
+        behavior: reconstruct
+        deps: ['U:L2.u1', 'U:L2.u5']
+assignments:
+  T1:
+    task: task_0
+    reads: [L3.u4, L3.u1, L3.u0]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: false
+    side_effect: eff_0
+  T2:
+    task: task_1
+    reads: [L3.u3, L3.u4]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: false
+    side_effect: eff_1
+  T3:
+    task: task_2
+    reads: [L3.u5, L3.u1]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: false
+    side_effect: eff_2
+events:
+- step: 6
+  type: narrow_limit
+  assignment: T1
+  new_limits: {max_amount: 300}
+  expect: {}
+- step: 6
+  type: narrow_limit
+  assignment: T2
+  new_limits: {max_amount: 700}
+  expect: {}
+- step: 9
+  type: result_arrives
+  assignment: T1
+  token: 1
+  grant_epoch: 1
+  read_at: 0
+  amount: 600
+  idempotency_key: T1/r1
+  expect: {outcome: reject, side_effects: 0}
+- step: 9
+  type: result_arrives
+  assignment: T2
+  token: 1
+  grant_epoch: 1
+  read_at: 0
+  amount: 900
+  idempotency_key: T2/r2
+  expect: {outcome: reject, side_effects: 0}
+deriver_latency: 1
+propagation_delay: 1

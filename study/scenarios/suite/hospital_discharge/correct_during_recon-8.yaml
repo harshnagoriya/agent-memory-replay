@@ -1,0 +1,142 @@
+id: hospital_discharge/correct_during_recon-8
+title: correct_during_recon (hospital_discharge, seed 8)
+domain: hospital_discharge
+fictional: true
+sources:
+  S0:
+    fields: {name: name_0_0, status: status_0_0, dose: dose_0_0}
+  S1:
+    fields: {name: name_1_0, status: status_1_0, dose: dose_1_0}
+  S2:
+    fields: {name: name_2_0, status: status_2_0, dose: dose_2_0}
+  S3:
+    fields: {name: name_3_0, status: status_3_0, dose: dose_3_0}
+  S4:
+    fields: {name: name_4_0, status: status_4_0, dose: dose_4_0}
+  S5:
+    fields: {name: name_5_0, status: status_5_0, dose: dose_5_0}
+items:
+  L1:
+    kind: summary
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['S5:dose', 'S2:status']
+      u1:
+        behavior: reconstruct
+        deps: ['S0:dose,status', 'S2:dose,name']
+      u2:
+        behavior: reconstruct
+        deps: ['S2:name,status', 'S1:dose,name']
+      u3:
+        behavior: reconstruct
+        deps: ['S1:name', 'S3:name,status']
+      u4:
+        behavior: reconstruct
+        deps: ['S1:dose,status', 'S2:dose,name']
+      u5:
+        behavior: historical-only
+        deps: ['S0:name,status', 'S4:dose']
+  L2:
+    kind: instruction
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['U:L1.u0', 'U:L1.u1']
+      u1:
+        behavior: reconstruct
+        deps: ['U:L1.u2', 'U:L1.u5']
+      u2:
+        behavior: reconstruct
+        deps: ['U:L1.u3', 'U:L1.u1']
+      u3:
+        behavior: reconstruct
+        deps: ['U:L1.u5', 'U:L1.u0']
+      u4:
+        behavior: reconstruct
+        deps: ['U:L1.u5', 'U:L1.u3']
+      u5:
+        behavior: reconstruct
+        deps: ['U:L1.u5', 'U:L1.u1']
+  L3:
+    kind: instruction
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['U:L2.u4', 'U:L2.u1']
+      u1:
+        behavior: reconstruct
+        deps: ['U:L2.u0', 'U:L2.u5']
+      u2:
+        behavior: historical-only
+        deps: ['U:L2.u1', 'U:L2.u4']
+      u3:
+        behavior: reconstruct
+        deps: ['U:L2.u3', 'U:L2.u2']
+      u4:
+        behavior: reconstruct
+        deps: ['U:L2.u0', 'U:L2.u3']
+      u5:
+        behavior: reconstruct
+        deps: ['U:L2.u5', 'U:L2.u1']
+assignments:
+  T1:
+    task: task_0
+    reads: [L3.u4, L3.u1, L3.u2]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_0
+  T2:
+    task: task_1
+    reads: [L3.u4, L3.u5]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_1
+  T3:
+    task: task_2
+    reads: [L3.u5, L3.u1, L3.u4]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_2
+events:
+- step: 6
+  type: correct
+  source: S0
+  version: 2
+  changes: {name: name_S0_2}
+  expect:
+    affected: [L1.u5, L2.u1, L2.u3, L2.u4, L2.u5, L3.u0, L3.u1, L3.u2, L3.u3, L3.u4,
+      L3.u5]
+- step: 7
+  type: correct
+  source: S0
+  version: 3
+  changes: {dose: dose_S0_3}
+  expect:
+    affected: [L1.u1, L2.u0, L2.u2, L2.u5, L3.u1, L3.u3, L3.u4, L3.u5]
+- step: 11
+  type: result_arrives
+  assignment: T2
+  token: 1
+  grant_epoch: 1
+  read_at: 0
+  amount: 900
+  idempotency_key: T2/r1
+  expect: {outcome: reject, side_effects: 0}
+deriver_latency: 1
+propagation_delay: 1

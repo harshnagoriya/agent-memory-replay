@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: Please cite the associated study and identify the exact revision used for replication.
+type: dataset
+title: 'Synthetic replication data for When a Source Changes: Correcting Agent Memory and Validating Delegated Results'
+authors:
+- family-names: Nagoriya
+  given-names: Harsh Sanjaykumar
+- family-names: Mallampati
+  given-names: Sushma Chowdary
+version: 1.0.0
+repository-code: https://github.com/harshnagoriya/agent-memory-replay
+keywords:
+- agent memory
+- data provenance
+- multi-agent systems
+- reproducibility
+abstract: Scripted data and Python replay code for testing how corrections propagate through an agent memory store and how returning workers are checked. The data cover 480 fictional scenarios and include
+  reference results for dependency omissions, commit safeguards and two levels of memory tracking.

@@ -1,0 +1,140 @@
+id: travel_booking/erase-9
+title: erase (travel_booking, seed 9)
+domain: travel_booking
+fictional: true
+sources:
+  S0:
+    fields: {price: price_0_0, limit: limit_0_0, dates: dates_0_0}
+  S1:
+    fields: {price: price_1_0, limit: limit_1_0, dates: dates_1_0}
+  S2:
+    fields: {price: price_2_0, limit: limit_2_0, dates: dates_2_0}
+  S3:
+    fields: {price: price_3_0, limit: limit_3_0, dates: dates_3_0}
+  S4:
+    fields: {price: price_4_0, limit: limit_4_0, dates: dates_4_0}
+  S5:
+    fields: {price: price_5_0, limit: limit_5_0, dates: dates_5_0}
+items:
+  L1:
+    kind: summary
+    units:
+      u0:
+        behavior: historical-only
+        deps: ['S0:dates', 'S2:dates']
+      u1:
+        behavior: historical-only
+        deps: ['S0:price', 'S2:limit']
+      u2:
+        behavior: reconstruct
+        deps: ['S2:dates,price', 'S4:limit']
+      u3:
+        behavior: reconstruct
+        deps: ['S5:limit,price', 'S0:dates']
+      u4:
+        behavior: reconstruct
+        deps: ['S1:dates,limit', 'S3:price']
+      u5:
+        behavior: reconstruct
+        deps: ['S5:limit', 'S1:price']
+  L2:
+    kind: summary
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['U:L1.u5', 'U:L1.u2']
+      u1:
+        behavior: reconstruct
+        deps: ['U:L1.u2', 'U:L1.u5']
+      u2:
+        behavior: historical-only
+        deps: ['U:L1.u1', 'U:L1.u0']
+      u3:
+        behavior: historical-only
+        deps: ['U:L1.u0', 'U:L1.u5']
+      u4:
+        behavior: historical-only
+        deps: ['U:L1.u4', 'U:L1.u3']
+      u5:
+        behavior: reconstruct
+        deps: ['U:L1.u5', 'U:L1.u1']
+  L3:
+    kind: summary
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['U:L2.u5', 'U:L2.u0']
+      u1:
+        behavior: reconstruct
+        deps: ['U:L2.u0', 'U:L2.u2']
+      u2:
+        behavior: reconstruct
+        deps: ['U:L2.u5', 'U:L2.u4']
+      u3:
+        behavior: reconstruct
+        deps: ['U:L2.u1', 'U:L2.u3']
+      u4:
+        behavior: reconstruct
+        deps: ['U:L2.u2', 'U:L2.u0']
+      u5:
+        behavior: reconstruct
+        deps: ['U:L2.u2', 'U:L2.u4']
+assignments:
+  T1:
+    task: task_0
+    reads: [L3.u5, L3.u2]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {max_amount: 1000}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_0
+  T2:
+    task: task_1
+    reads: [L3.u3, L3.u2]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {max_amount: 1000}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_1
+  T3:
+    task: task_2
+    reads: [L3.u3, L3.u5]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {max_amount: 1000}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_2
+events:
+- step: 7
+  type: delete
+  source: S4
+  erase: true
+  expect:
+    affected: [L1.u2, L2.u0, L2.u1, L3.u0, L3.u1, L3.u3, L3.u4]
+- step: 10
+  type: result_arrives
+  assignment: T1
+  token: 1
+  grant_epoch: 1
+  read_at: -1
+  amount: 200
+  idempotency_key: T1/r1
+  expect: {outcome: commit, side_effects: 1}
+- step: 19
+  type: query
+  mode: as_of
+  as_of_step: 0
+  target: L1.u0
+  expect:
+    answer: {generation: 1}
+deriver_latency: 1
+propagation_delay: 1

@@ -1,0 +1,141 @@
+id: customer_preferences/duplicate_assignment-9
+title: duplicate_assignment (customer_preferences, seed 9)
+domain: customer_preferences
+fictional: true
+sources:
+  S0:
+    fields: {value: value_0_0, weight: weight_0_0, scope: scope_0_0}
+  S1:
+    fields: {value: value_1_0, weight: weight_1_0, scope: scope_1_0}
+  S2:
+    fields: {value: value_2_0, weight: weight_2_0, scope: scope_2_0}
+  S3:
+    fields: {value: value_3_0, weight: weight_3_0, scope: scope_3_0}
+  S4:
+    fields: {value: value_4_0, weight: weight_4_0, scope: scope_4_0}
+  S5:
+    fields: {value: value_5_0, weight: weight_5_0, scope: scope_5_0}
+items:
+  L1:
+    kind: profile
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['S0:value', 'S1:scope']
+      u1:
+        behavior: reconstruct
+        deps: ['S2:weight', 'S3:scope,value']
+      u2:
+        behavior: reconstruct
+        deps: ['S5:value,weight', 'S0:value']
+      u3:
+        behavior: reconstruct
+        deps: ['S1:weight', 'S4:scope']
+      u4:
+        behavior: reconstruct
+        deps: ['S5:value,weight', 'S3:scope']
+      u5:
+        behavior: reconstruct
+        deps: ['S3:scope', 'S4:weight']
+  L2:
+    kind: reflection
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['U:L1.u2', 'U:L1.u5']
+      u1:
+        behavior: reconstruct
+        deps: ['U:L1.u4', 'U:L1.u5']
+      u2:
+        behavior: reconstruct
+        deps: ['U:L1.u0', 'U:L1.u5']
+      u3:
+        behavior: reconstruct
+        deps: ['U:L1.u2', 'U:L1.u5']
+      u4:
+        behavior: reconstruct
+        deps: ['U:L1.u5', 'U:L1.u0']
+      u5:
+        behavior: reconstruct
+        deps: ['U:L1.u4', 'U:L1.u2']
+  L3:
+    kind: email
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['U:L2.u0', 'U:L2.u3']
+      u1:
+        behavior: reconstruct
+        deps: ['U:L2.u5', 'U:L2.u3']
+      u2:
+        behavior: historical-only
+        deps: ['U:L2.u4', 'U:L2.u5']
+      u3:
+        behavior: reconstruct
+        deps: ['U:L2.u3', 'U:L2.u0']
+      u4:
+        behavior: reconstruct
+        deps: ['U:L2.u2', 'U:L2.u1']
+      u5:
+        behavior: reconstruct
+        deps: ['U:L2.u4', 'U:L2.u0']
+assignments:
+  T1:
+    task: task_0
+    reads: [L3.u3, L3.u1]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_0
+  T2:
+    task: task_1
+    reads: [L3.u2, L3.u1]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_1
+  T3:
+    task: task_2
+    reads: [L3.u5, L3.u3]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: false
+    side_effect: eff_2
+events:
+- step: 8
+  type: lease_expire
+  assignment: T1
+  new_worker: W2
+  expect: {}
+- step: 10
+  type: result_arrives
+  assignment: T1
+  token: 2
+  grant_epoch: 1
+  read_at: 0
+  amount: 600
+  idempotency_key: dup/a1
+  expect: {outcome: commit, side_effects: 1}
+- step: 11
+  type: result_arrives
+  assignment: T1
+  token: 1
+  grant_epoch: 1
+  read_at: 0
+  amount: 200
+  idempotency_key: dup/a1
+  expect: {outcome: reject, side_effects: 1}
+deriver_latency: 1
+propagation_delay: 1

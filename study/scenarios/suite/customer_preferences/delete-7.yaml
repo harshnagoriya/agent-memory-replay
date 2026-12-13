@@ -1,0 +1,140 @@
+id: customer_preferences/delete-7
+title: delete (customer_preferences, seed 7)
+domain: customer_preferences
+fictional: true
+sources:
+  S0:
+    fields: {value: value_0_0, weight: weight_0_0, scope: scope_0_0}
+  S1:
+    fields: {value: value_1_0, weight: weight_1_0, scope: scope_1_0}
+  S2:
+    fields: {value: value_2_0, weight: weight_2_0, scope: scope_2_0}
+  S3:
+    fields: {value: value_3_0, weight: weight_3_0, scope: scope_3_0}
+  S4:
+    fields: {value: value_4_0, weight: weight_4_0, scope: scope_4_0}
+  S5:
+    fields: {value: value_5_0, weight: weight_5_0, scope: scope_5_0}
+items:
+  L1:
+    kind: profile
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['S2:weight', 'S4:scope']
+      u1:
+        behavior: reconstruct
+        deps: ['S1:scope,weight', 'S0:value']
+      u2:
+        behavior: reconstruct
+        deps: ['S4:scope,weight', 'S5:value,weight']
+      u3:
+        behavior: reconstruct
+        deps: ['S4:value', 'S0:scope']
+      u4:
+        behavior: reconstruct
+        deps: ['S0:weight', 'S3:value,weight']
+      u5:
+        behavior: reconstruct
+        deps: ['S4:scope,value', 'S5:value']
+  L2:
+    kind: reflection
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['U:L1.u0', 'U:L1.u1']
+      u1:
+        behavior: historical-only
+        deps: ['U:L1.u4', 'U:L1.u5']
+      u2:
+        behavior: reconstruct
+        deps: ['U:L1.u1', 'U:L1.u0']
+      u3:
+        behavior: reconstruct
+        deps: ['U:L1.u1', 'U:L1.u4']
+      u4:
+        behavior: reconstruct
+        deps: ['U:L1.u0', 'U:L1.u4']
+      u5:
+        behavior: reconstruct
+        deps: ['U:L1.u2', 'U:L1.u1']
+  L3:
+    kind: email
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['U:L2.u0', 'U:L2.u5']
+      u1:
+        behavior: reconstruct
+        deps: ['U:L2.u4', 'U:L2.u5']
+      u2:
+        behavior: reconstruct
+        deps: ['U:L2.u4', 'U:L2.u2']
+      u3:
+        behavior: reconstruct
+        deps: ['U:L2.u1', 'U:L2.u3']
+      u4:
+        behavior: reconstruct
+        deps: ['U:L2.u0', 'U:L2.u1']
+      u5:
+        behavior: historical-only
+        deps: ['U:L2.u3', 'U:L2.u1']
+assignments:
+  T1:
+    task: task_0
+    reads: [L3.u1, L3.u0, L3.u2]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_0
+  T2:
+    task: task_1
+    reads: [L3.u1, L3.u3]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_1
+  T3:
+    task: task_2
+    reads: [L3.u1, L3.u2]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: false
+    side_effect: eff_2
+events:
+- step: 8
+  type: delete
+  source: S3
+  erase: false
+  expect:
+    affected: [L1.u4, L2.u1, L2.u3, L2.u4, L3.u1, L3.u2, L3.u3, L3.u4, L3.u5]
+- step: 12
+  type: result_arrives
+  assignment: T2
+  token: 1
+  grant_epoch: 1
+  read_at: -1
+  amount: 900
+  idempotency_key: T2/r1
+  expect: {outcome: reject, side_effects: 0}
+- step: 22
+  type: query
+  mode: as_of
+  as_of_step: 0
+  target: L1.u0
+  expect:
+    answer: {generation: 1}
+deriver_latency: 1
+propagation_delay: 1

@@ -1,0 +1,149 @@
+id: customer_preferences/queries-4
+title: queries (customer_preferences, seed 4)
+domain: customer_preferences
+fictional: true
+sources:
+  S0:
+    fields: {value: value_0_0, weight: weight_0_0, scope: scope_0_0}
+  S1:
+    fields: {value: value_1_0, weight: weight_1_0, scope: scope_1_0}
+  S2:
+    fields: {value: value_2_0, weight: weight_2_0, scope: scope_2_0}
+  S3:
+    fields: {value: value_3_0, weight: weight_3_0, scope: scope_3_0}
+  S4:
+    fields: {value: value_4_0, weight: weight_4_0, scope: scope_4_0}
+  S5:
+    fields: {value: value_5_0, weight: weight_5_0, scope: scope_5_0}
+items:
+  L1:
+    kind: profile
+    units:
+      u0:
+        behavior: historical-only
+        deps: ['S4:weight', 'S5:weight']
+      u1:
+        behavior: reconstruct
+        deps: ['S1:weight', 'S5:value']
+      u2:
+        behavior: reconstruct
+        deps: ['S4:scope', 'S3:scope,weight']
+      u3:
+        behavior: reconstruct
+        deps: ['S2:value', 'S1:weight']
+      u4:
+        behavior: reconstruct
+        deps: ['S4:scope', 'S2:value,weight']
+      u5:
+        behavior: reconstruct
+        deps: ['S4:value,weight', 'S3:value']
+  L2:
+    kind: reflection
+    units:
+      u0:
+        behavior: historical-only
+        deps: ['U:L1.u2', 'U:L1.u3']
+      u1:
+        behavior: reconstruct
+        deps: ['U:L1.u3', 'U:L1.u4']
+      u2:
+        behavior: reconstruct
+        deps: ['U:L1.u1', 'U:L1.u4']
+      u3:
+        behavior: reconstruct
+        deps: ['U:L1.u3', 'U:L1.u5']
+      u4:
+        behavior: reconstruct
+        deps: ['U:L1.u1', 'U:L1.u0']
+      u5:
+        behavior: reconstruct
+        deps: ['U:L1.u4', 'U:L1.u5']
+  L3:
+    kind: email
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['U:L2.u4', 'U:L2.u1']
+      u1:
+        behavior: reconstruct
+        deps: ['U:L2.u1', 'U:L2.u0']
+      u2:
+        behavior: reconstruct
+        deps: ['U:L2.u1', 'U:L2.u5']
+      u3:
+        behavior: reconstruct
+        deps: ['U:L2.u2', 'U:L2.u1']
+      u4:
+        behavior: reconstruct
+        deps: ['U:L2.u1', 'U:L2.u3']
+      u5:
+        behavior: reconstruct
+        deps: ['U:L2.u1', 'U:L2.u0']
+assignments:
+  T1:
+    task: task_0
+    reads: [L3.u5, L3.u2, L3.u0]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_0
+  T2:
+    task: task_1
+    reads: [L3.u5, L3.u1, L3.u0]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_1
+  T3:
+    task: task_2
+    reads: [L3.u5, L3.u3]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: false
+    side_effect: eff_2
+events:
+- step: 9
+  type: correct
+  source: S4
+  version: 2
+  changes: {value: value_S4_2}
+  expect:
+    affected: [L1.u5, L2.u3, L2.u5, L3.u2, L3.u4]
+- step: 9
+  type: query
+  mode: current
+  target: L3.u2
+  expect: {answer: withheld}
+- step: 19
+  type: query
+  mode: current
+  target: L3.u2
+  expect:
+    answer: {generation: 2}
+- step: 27
+  type: query
+  mode: as_of
+  as_of_step: 0
+  target: L3.u2
+  expect:
+    answer: {generation: 1}
+- step: 34
+  type: query
+  mode: current
+  target: L3.u2
+  expect:
+    answer: {generation: 2}
+deriver_latency: 1
+propagation_delay: 1

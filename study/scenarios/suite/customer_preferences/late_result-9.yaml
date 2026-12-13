@@ -1,0 +1,148 @@
+id: customer_preferences/late_result-9
+title: late_result (customer_preferences, seed 9)
+domain: customer_preferences
+fictional: true
+sources:
+  S0:
+    fields: {value: value_0_0, weight: weight_0_0, scope: scope_0_0}
+  S1:
+    fields: {value: value_1_0, weight: weight_1_0, scope: scope_1_0}
+  S2:
+    fields: {value: value_2_0, weight: weight_2_0, scope: scope_2_0}
+  S3:
+    fields: {value: value_3_0, weight: weight_3_0, scope: scope_3_0}
+  S4:
+    fields: {value: value_4_0, weight: weight_4_0, scope: scope_4_0}
+  S5:
+    fields: {value: value_5_0, weight: weight_5_0, scope: scope_5_0}
+items:
+  L1:
+    kind: profile
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['S0:scope,weight', 'S3:value,weight']
+      u1:
+        behavior: reconstruct
+        deps: ['S0:scope', 'S3:value,weight']
+      u2:
+        behavior: reconstruct
+        deps: ['S5:scope,value', 'S4:scope,value']
+      u3:
+        behavior: reconstruct
+        deps: ['S4:scope', 'S0:scope,value']
+      u4:
+        behavior: reconstruct
+        deps: ['S4:weight', 'S0:scope']
+      u5:
+        behavior: reconstruct
+        deps: ['S5:value,weight', 'S2:weight']
+  L2:
+    kind: reflection
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['U:L1.u1', 'U:L1.u4']
+      u1:
+        behavior: reconstruct
+        deps: ['U:L1.u2', 'U:L1.u5']
+      u2:
+        behavior: historical-only
+        deps: ['U:L1.u3', 'U:L1.u2']
+      u3:
+        behavior: reconstruct
+        deps: ['U:L1.u1', 'U:L1.u4']
+      u4:
+        behavior: reconstruct
+        deps: ['U:L1.u0', 'U:L1.u3']
+      u5:
+        behavior: reconstruct
+        deps: ['U:L1.u1', 'U:L1.u0']
+  L3:
+    kind: email
+    units:
+      u0:
+        behavior: reconstruct
+        deps: ['U:L2.u1', 'U:L2.u5']
+      u1:
+        behavior: historical-only
+        deps: ['U:L2.u0', 'U:L2.u5']
+      u2:
+        behavior: reconstruct
+        deps: ['U:L2.u1', 'U:L2.u2']
+      u3:
+        behavior: reconstruct
+        deps: ['U:L2.u1', 'U:L2.u3']
+      u4:
+        behavior: reconstruct
+        deps: ['U:L2.u4', 'U:L2.u5']
+      u5:
+        behavior: reconstruct
+        deps: ['U:L2.u4', 'U:L2.u5']
+assignments:
+  T1:
+    task: task_0
+    reads: [L3.u0, L3.u3, L3.u2]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_0
+  T2:
+    task: task_1
+    reads: [L3.u4, L3.u1, L3.u2]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: true
+    side_effect: eff_1
+  T3:
+    task: task_2
+    reads: [L3.u1, L3.u5]
+    grant:
+      actions: [act]
+      resources: [res]
+      limits: {}
+    grant_epoch: 1
+    token: 1
+    decomposable: false
+    side_effect: eff_2
+events:
+- step: 8
+  type: correct
+  source: S2
+  version: 2
+  changes: {scope: scope_S2_2}
+  expect:
+    affected: []
+- step: 14
+  type: lease_expire
+  assignment: T2
+  new_worker: W2
+  expect: {}
+- step: 16
+  type: result_arrives
+  assignment: T2
+  token: 1
+  grant_epoch: 1
+  read_at: 0
+  amount: 200
+  idempotency_key: late/a2
+  expect: {outcome: reject, side_effects: 0}
+- step: 20
+  type: result_arrives
+  assignment: T2
+  token: 2
+  grant_epoch: 1
+  read_at: 17
+  amount: 200
+  idempotency_key: late/a2b
+  expect: {outcome: commit, side_effects: 1}
+deriver_latency: 1
+propagation_delay: 1
